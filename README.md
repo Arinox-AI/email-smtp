@@ -44,3 +44,4 @@ Sets a new password for the user `admin` and clears the login lockout (3 attempt
 - Enter the SMTP password only in Mautic's settings page.
 - Email only contacts who have opted in.
 # email-smtp
+# email-smtp
