@@ -5,3 +5,5 @@
 mautic/
 *.sql
 *.csv
+node_modules/
+.vercel/

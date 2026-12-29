@@ -1,0 +1,14 @@
+# Database and test inbox for working on this computer: docker compose -f dev/compose.yml up -d
+name: arinox-mail-dev
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_PASSWORD: local, POSTGRES_DB: mail }
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+  # Catches every email, so nothing reaches real people. Read them at http://localhost:8026
+  inbox:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:1026:1025", "127.0.0.1:8026:8025"]
+volumes:
+  db:

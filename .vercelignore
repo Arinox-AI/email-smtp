@@ -1,0 +1,9 @@
+# The older Mautic setup and local tools are not part of the site.
+docker-compose*.yml
+.mautic_env
+reset-admin-password.sh
+dev-cron
+dev
+mautic
+templates
+test

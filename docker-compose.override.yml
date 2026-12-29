@@ -1,0 +1,35 @@
+# Local development only. Docker Compose loads this file automatically.
+# On a server, run `docker compose -f docker-compose.yml up -d` to leave it out.
+services:
+  mautic_web:
+    # Reachable from this computer only, not from the local network.
+    ports: !override
+      - 127.0.0.1:8080:80
+
+  # Runs scheduled steps every minute instead of every 15 minutes.
+  mautic_cron:
+    volumes:
+      - ./dev-cron:/opt/mautic/cron:z
+
+  # Test webhook receiver. In Mautic use the URL http://webhook-test:8080/
+  # See what arrived with: docker compose logs webhook-test
+  webhook-test:
+    image: mendhak/http-https-echo:latest
+    networks:
+      - default
+
+  # Test inbox: catches every email so nothing reaches real people.
+  # In Mautic use SMTP host "mailpit", port 1025. Read the mail at http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - 127.0.0.1:8025:8025
+    environment:
+      - MP_DATABASE=/data/mailpit.db
+    volumes:
+      - mailpit-data:/data
+    networks:
+      - default
+
+volumes:
+  mailpit-data:

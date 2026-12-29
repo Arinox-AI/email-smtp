@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Arinox Mail</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0b0d'/%3E%3Cpath d='M7 11h18v11H7z M7 11l9 7 9-7' fill='none' stroke='%23ff6301' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header hidden id="top">
+  <strong class="mark">ARINOX</strong>
+  <nav>
+    <button type="button" id="toggle-panel" class="narrow" aria-expanded="false" aria-controls="panel">Your mail</button>
+    <button type="button" id="reset">New chat</button>
+    <button type="button" id="logout">Sign out</button>
+  </nav>
+</header>
+
+<main id="login" hidden>
+  <form id="login-form">
+    <strong class="mark">ARINOX</strong>
+    <h1>Sign in to send mail</h1>
+    <input name="username" value="arinox-mail" autocomplete="username" hidden>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required autofocus></label>
+    <p class="error" role="alert" id="login-error"></p>
+    <button class="primary">Sign in</button>
+  </form>
+</main>
+
+<main id="app" hidden>
+  <section id="chat" aria-label="Assistant">
+    <ul id="setup" hidden></ul>
+    <div id="log" aria-live="polite">
+      <div id="welcome">
+        <h1>What do you want to send?</h1>
+        <p>Describe it in your own words. You approve everything before it goes out.</p>
+        <div id="ideas">
+          <button type="button">Write a welcome email for people who asked for an AI roadmap</button>
+          <button type="button">Set up a follow-up sequence on days 5, 7 and 10, with a reminder for people who don’t open</button>
+          <button type="button">How did my last emails do?</button>
+        </div>
+      </div>
+    </div>
+    <form id="composer">
+      <p id="notice" hidden></p>
+      <div class="box">
+        <textarea id="text" rows="1" aria-label="Message" placeholder="Write a message"></textarea>
+        <button class="primary" id="send">Send</button>
+      </div>
+    </form>
+  </section>
+  <aside id="panel" aria-label="Your mail">
+    <h2>Sequences</h2><div id="sequences"></div>
+    <h2>Emails</h2><div id="emails"></div>
+    <h2>Lists</h2><div id="lists"></div>
+  </aside>
+</main>
+
+<dialog id="preview" aria-labelledby="preview-subject">
+  <div class="bar">
+    <div><strong id="preview-subject"></strong><span id="preview-preheader"></span></div>
+    <div class="sizes"><button type="button" data-width="100%" aria-pressed="true">Computer</button><button type="button" data-width="390px" aria-pressed="false">Phone</button><button type="button" id="close-preview">Close</button></div>
+  </div>
+  <iframe id="frame" sandbox title="Email preview"></iframe>
+</dialog>
+<script src="app.js" type="module"></script>
+</body>
+</html>
