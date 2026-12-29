@@ -1,0 +1,15 @@
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+BASH_ENV=/tmp/cron.env
+
+# Read replies first. Campaigns send only if that worked, so a broken mailbox stops all sending.
+*/5 * * * * flock -n /tmp/arinox-send.lock bash -c 'php /var/www/html/bin/console arinox:replies:check && php /var/www/html/bin/console mautic:campaigns:trigger --campaign-limit=5' 2>&1 | tee /tmp/stdout
+
+# Bounces, segments and campaign membership.
+*/5 * * * * php /var/www/html/bin/console mautic:email:fetch 2>&1 | tee /tmp/stdout
+*/5 * * * * php /var/www/html/bin/console mautic:segments:update 2>&1 | tee /tmp/stdout
+*/5 * * * * php /var/www/html/bin/console mautic:campaigns:update 2>&1 | tee /tmp/stdout
+*/5 * * * * php /var/www/html/bin/console mautic:import 2>&1 | tee /tmp/stdout
+
+# Start a few new people, once each weekday morning (UTC; 04:00 is 09:30 in India).
+0 4 * * 1-5 php /var/www/html/bin/console arinox:outreach:release 2>&1 | tee /tmp/stdout

@@ -1,0 +1,7 @@
+{
+  "name": "arinox/mautic-outreach-bundle",
+  "description": "Lead finder, reply stop and slow release for outreach in Mautic.",
+  "type": "mautic-plugin",
+  "version": "1.0.0",
+  "extra": { "install-directory-name": "ArinoxOutreachBundle" }
+}

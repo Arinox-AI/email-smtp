@@ -1,0 +1,46 @@
+# A throwaway Mautic for testing the plugin. Test values only; nothing here reaches the internet
+# for mail or for Hunter (api.hunter.io is pointed at fake.py).
+name: arinox-plugin-test
+
+services:
+  db:
+    image: mysql:lts
+    environment:
+      MYSQL_ROOT_PASSWORD: test-only-root
+      MYSQL_DATABASE: mautic
+      MYSQL_USER: mautic
+      MYSQL_PASSWORD: test-only-db
+    healthcheck:
+      test: mysqladmin --protocol=tcp --user=mautic --password=test-only-db ping
+      interval: 5s
+      retries: 30
+
+  fake:
+    image: python:3.12-slim
+    command: python -u /fake/fake.py
+    volumes:
+      - ./fake.py:/fake/fake.py:ro
+      - ${CERT_DIR:?}:/cert:ro
+    networks:
+      default:
+        ipv4_address: 172.31.250.10
+
+  mail:
+    image: axllent/mailpit:latest
+
+  web:
+    image: mautic/mautic:latest
+    entrypoint: ["apache2-foreground"]
+    ports: ["127.0.0.1:8090:80"]
+    extra_hosts: ["api.hunter.io:172.31.250.10"]
+    volumes:
+      - ../..:/var/www/html/docroot/plugins/ArinoxOutreachBundle:ro
+      - ${CERT_DIR:?}/cert.pem:/usr/local/share/ca-certificates/fake-hunter.crt:ro
+    depends_on:
+      db: { condition: service_healthy }
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.31.250.0/24

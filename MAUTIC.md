@@ -1,6 +1,6 @@
-# The earlier Mautic setup
+# Mautic setup
 
-The site in this repository no longer uses Mautic. These Docker files are kept in case you still want it on this computer. Vercel ignores them.
+Mautic is the main app for outreach. Arinox's additions to it are one plugin: see [plugins/ArinoxOutreachBundle/README.md](plugins/ArinoxOutreachBundle/README.md). Vercel ignores these files.
 Based on `examples/basic` from [mautic/docker-mautic](https://github.com/mautic/docker-mautic).
 
 ## Set up

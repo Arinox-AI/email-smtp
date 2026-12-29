@@ -1,0 +1,89 @@
+{% extends '@MauticCore/Default/content.html.twig' %}
+
+{% block headerTitle %}Lead finder{% endblock %}
+
+{% block content %}
+<div class="panel panel-default bdr-t-wdh-0 mb-0">
+  <div class="panel-body">
+    {% if problem %}<div class="alert alert-warning">{{ problem }}</div>{% endif %}
+
+    <form method="post" action="{{ path('arinox_outreach_search') }}" class="row">
+      <input type="hidden" name="_token" value="{{ csrf_token('arinox_outreach') }}">
+      <div class="col-md-4 form-group">
+        <label class="control-label" for="ao-industry">Industry</label>
+        <select class="form-control not-chosen" id="ao-industry" name="industry">
+          {% for name in industries %}<option {{ found.industry|default('') == name ? 'selected' }}>{{ name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 form-group">
+        <label class="control-label" for="ao-country">Country</label>
+        <select class="form-control not-chosen" id="ao-country" name="country">
+          {% for code in countries %}<option {{ found.country|default('') == code ? 'selected' }}>{{ code }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 form-group">
+        <label class="control-label" for="ao-city">City (optional)</label>
+        <input class="form-control" id="ao-city" name="city" value="{{ found.city|default('') }}" maxlength="80">
+      </div>
+      <div class="col-md-3 form-group">
+        <label class="control-label">&nbsp;</label>
+        <div><button class="btn btn-primary" {{ problem ? 'disabled' }}>Find companies</button></div>
+      </div>
+    </form>
+
+    {% if found.people is defined and found.people is not null %}
+      <h4>People</h4>
+      {% if found.people is empty %}
+        <p>No verified, published addresses at those companies. Try others.</p>
+      {% else %}
+        <form method="post" action="{{ path('arinox_outreach_add') }}">
+          <input type="hidden" name="_token" value="{{ csrf_token('arinox_outreach') }}">
+          <div class="table-responsive"><table class="table table-hover">
+            <thead><tr><th></th><th>Name</th><th>Role</th><th>Company</th><th>Email</th><th>Found on</th></tr></thead>
+            <tbody>
+              {% for person in found.people %}
+                <tr>
+                  <td><input type="checkbox" name="emails[]" value="{{ person.email }}" aria-label="Add {{ person.email }}"></td>
+                  <td>{{ person.firstname }} {{ person.lastname }}</td>
+                  <td>{{ person.position }}</td>
+                  <td>{{ person.company }}</td>
+                  <td>{{ person.email }}</td>
+                  <td>{% if person.source starts with 'http://' or person.source starts with 'https://' %}<a href="{{ person.source }}" target="_blank" rel="noopener noreferrer">page</a>{% endif %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table></div>
+          <button class="btn btn-primary">Add to outreach</button>
+          <p class="text-muted mt-sm">They are saved as contacts waiting their turn. A few start each weekday.</p>
+        </form>
+      {% endif %}
+    {% endif %}
+
+    {% if found.companies is defined %}
+      <h4>Companies ({{ found.companies|length }})</h4>
+      {% if found.companies is empty %}
+        <p>Nothing matched. Try another industry or leave the city empty.</p>
+      {% else %}
+        <form method="post" action="{{ path('arinox_outreach_people') }}">
+          <input type="hidden" name="_token" value="{{ csrf_token('arinox_outreach') }}">
+          <p class="text-muted">Tick up to {{ atOnce }}. Looking up people uses Hunter credits.</p>
+          <button class="btn btn-primary mb-sm">Find people at ticked companies</button>
+          <div class="table-responsive"><table class="table table-hover">
+            <thead><tr><th></th><th>Company</th><th>Website</th><th>Addresses Hunter knows</th></tr></thead>
+            <tbody>
+              {% for company in found.companies %}
+                <tr>
+                  <td><input type="checkbox" name="domains[]" value="{{ company.domain }}" aria-label="Choose {{ company.name }}"></td>
+                  <td>{{ company.name }}</td>
+                  <td>{{ company.domain }}</td>
+                  <td>{{ company.people }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table></div>
+        </form>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
